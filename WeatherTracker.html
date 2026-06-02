@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkySync // Premium Weather Tracker</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-default">
+
+  <!-- Background Ambient Glows -->
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.5 19A3.5 3.5 0 0 0 13 15.7V3.5a1.5 1.5 0 0 0-3 0v12.2A3.5 3.5 0 0 0 5.5 19H17.5z"></path>
+          <path d="M12 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"></path>
+        </svg>
+        <span class="logo-text">SkySync</span>
+      </div>
+      
+      <div class="header-actions">
+        <!-- Temp Unit Selector -->
+        <div class="unit-toggle-container">
+          <button id="unit-c" class="unit-btn active" aria-label="Switch to Celsius">°C</button>
+          <button id="unit-f" class="unit-btn" aria-label="Switch to Fahrenheit">°F</button>
+        </div>
+        
+        <!-- Settings Toggle -->
+        <button id="settings-btn" class="icon-btn" aria-label="API Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- Search Panel -->
+      <section class="search-section">
+        <form id="search-form" class="search-form">
+          <div class="search-input-wrapper">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="search-input" placeholder="Search city (e.g., Tokyo, London)..." autocomplete="off" required>
+            <button type="button" id="clear-search-btn" class="clear-search-btn" aria-label="Clear search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <button type="submit" class="search-submit-btn">Search</button>
+        </form>
+
+        <!-- Search History Chips -->
+        <div class="history-container">
+          <span class="history-label">Recent:</span>
+          <div id="history-chips" class="history-chips">
+            <!-- Chips injected by JS -->
+          </div>
+          <button id="clear-history-btn" class="clear-history-btn" title="Clear Search History">
+            Clear
+          </button>
+        </div>
+      </section>
+
+      <!-- Alert Box -->
+      <div id="error-alert" class="alert-box error hidden">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span id="error-message" class="alert-message">City not found. Please try again.</span>
+        <button id="close-alert-btn" class="close-alert-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Weather Dashboard Panel -->
+      <section id="weather-dashboard" class="weather-dashboard hidden">
+        <!-- Left Side: Core Weather Summary Card -->
+        <div class="weather-card-hero">
+          <div class="hero-top">
+            <div class="location-details">
+              <h1 id="city-name">London</h1>
+              <p id="current-date">Tuesday, June 2</p>
+            </div>
+            <div id="weather-icon-container" class="weather-hero-icon">
+              <!-- Inline SVG injected by JS representing current weather condition -->
+            </div>
+          </div>
+
+          <div class="hero-middle">
+            <div class="temp-display">
+              <span id="temp-value">18</span>
+              <span class="temp-degree-symbol">°</span>
+            </div>
+            <div class="weather-condition-wrapper">
+              <p id="weather-condition">Scattered Clouds</p>
+              <p id="temp-range">H: 21° &nbsp;L: 14°</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Metrics Grid -->
+        <div class="metrics-grid">
+          <!-- Humidity Card -->
+          <div class="metric-card glassmorphic">
+            <div class="metric-header">
+              <div class="metric-title-group">
+                <svg class="metric-icon text-blue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+                </svg>
+                <span class="metric-label">HUMIDITY</span>
+              </div>
+            </div>
+            <div class="metric-value-container">
+              <span id="humidity-value" class="metric-value">64%</span>
+            </div>
+            <div class="metric-footer">
+              <div class="progress-bar-container">
+                <div id="humidity-progress" class="progress-bar" style="width: 64%"></div>
+              </div>
+              <span id="humidity-desc" class="metric-subtext">Comfortable conditions.</span>
+            </div>
+          </div>
+
+          <!-- Wind Card -->
+          <div class="metric-card glassmorphic">
+            <div class="metric-header">
+              <div class="metric-title-group">
+                <svg class="metric-icon text-teal wind-turbine-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <path d="M12 2v20"></path>
+                  <path d="M20 8l-8 4 8 4"></path>
+                  <path d="M4 16l8-4-4-4"></path>
+                </svg>
+                <span class="metric-label">WIND</span>
+              </div>
+            </div>
+            <div class="metric-value-container">
+              <span id="wind-value" class="metric-value">12 km/h</span>
+            </div>
+            <div class="metric-footer flex-footer">
+              <div class="wind-direction-indicator">
+                <svg id="wind-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate(45deg)">
+                  <line x1="12" y1="19" x2="12" y2="5"></line>
+                  <polyline points="5 12 12 5 19 12"></polyline>
+                </svg>
+              </div>
+              <span id="wind-dir" class="metric-subtext">NE direction</span>
+            </div>
+          </div>
+
+          <!-- Pressure Card -->
+          <div class="metric-card glassmorphic">
+            <div class="metric-header">
+              <div class="metric-title-group">
+                <svg class="metric-icon text-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span class="metric-label">PRESSURE</span>
+              </div>
+            </div>
+            <div class="metric-value-container">
+              <span id="pressure-value" class="metric-value">1013 hPa</span>
+            </div>
+            <div class="metric-footer">
+              <span id="pressure-desc" class="metric-subtext">Normal atmospheric pressure.</span>
+            </div>
+          </div>
+
+          <!-- Visibility Card -->
+          <div class="metric-card glassmorphic">
+            <div class="metric-header">
+              <div class="metric-title-group">
+                <svg class="metric-icon text-orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span class="metric-label">VISIBILITY</span>
+              </div>
+            </div>
+            <div class="metric-value-container">
+              <span id="visibility-value" class="metric-value">10 km</span>
+            </div>
+            <div class="metric-footer">
+              <span id="visibility-desc" class="metric-subtext">Perfect clear visibility.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Welcome / Setup State -->
+      <section id="welcome-panel" class="welcome-panel glassmorphic">
+        <div class="welcome-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.1"></circle>
+          </svg>
+        </div>
+        <h2>Welcome to SkySync</h2>
+        <p>Your beautiful portfolio-ready weather dashboard. Please search for a city above to fetch real-time weather reports.</p>
+        
+        <div id="api-status-badge" class="api-status-badge info">
+          <span class="status-indicator yellow"></span>
+          <span class="status-text">Checking API setup...</span>
+        </div>
+      </section>
+
+      <!-- Loader Overlay -->
+      <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="loader-content">
+          <div class="spinner"></div>
+          <span class="loader-text">Fetching live forecast...</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer-bar">
+      <p>Built with vanilla HTML, CSS & JS. Powered by Open-Meteo & OpenWeatherMap.</p>
+    </footer>
+  </div>
+
+  <!-- Settings API Configuration Modal -->
+  <div id="settings-modal" class="modal-overlay hidden">
+    <div class="modal-container glassmorphic animate-in">
+      <div class="modal-header">
+        <h3>API Configuration</h3>
+        <button id="close-modal-btn" class="close-modal-btn" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-intro">
+          SkySync retrieves weather data using one of the following APIs. Choose your preferred provider:
+        </p>
+
+        <!-- Provider Selection Toggle -->
+        <div class="provider-toggle-group">
+          <button type="button" id="btn-provider-meteo" class="provider-choice-btn active">
+            <span class="provider-name">Open-Meteo</span>
+            <span class="provider-badge">Free / No Key</span>
+          </button>
+          <button type="button" id="btn-provider-owm" class="provider-choice-btn">
+            <span class="provider-name">OpenWeatherMap</span>
+            <span class="provider-badge">Requires Key</span>
+          </button>
+        </div>
+
+        <!-- Open-Meteo Panel (shown by default) -->
+        <div class="api-method-card" id="panel-open-meteo">
+          <div class="method-header">
+            <div class="status-indicator green"></div>
+            <h4>Active: Open-Meteo Forecast Service</h4>
+          </div>
+          <p>
+            Open-Meteo is a keyless, high-resolution weather API. By selecting this option, SkySync runs completely standalone in your browser without requiring any login credentials or setups.
+          </p>
+          <div class="server-status-badge">
+            Rate limit: 10,000 queries per day.
+          </div>
+        </div>
+
+        <!-- OpenWeatherMap Panel (hidden by default) -->
+        <div class="api-method-card hidden" id="panel-owm">
+          <div class="method-header">
+            <div class="status-indicator yellow" id="owm-indicator"></div>
+            <h4>OpenWeatherMap Integration</h4>
+          </div>
+          <p>
+            Choose between using a server-side proxy key or providing a client API key.
+          </p>
+          
+          <div class="server-status-badge" style="margin-bottom: 12px;">
+            Server Key: <span id="server-api-status">Checking backend proxy...</span>
+          </div>
+
+          <form id="api-key-form">
+            <div class="input-group">
+              <label for="api-key-input">OpenWeatherMap API Key:</label>
+              <div class="input-with-action">
+                <input type="password" id="api-key-input" placeholder="Paste your API key here..." autocomplete="off">
+                <button type="button" id="toggle-key-visibility" class="action-btn-sm" aria-label="Toggle password visibility">
+                  Show
+                </button>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="save-key-btn">Save Key</button>
+              <button type="button" id="clear-key-btn" class="clear-key-btn-secondary">Clear Key</button>
+            </div>
+          </form>
+
+          <div class="key-help-box" style="margin-top: 16px;">
+            <h5>Don't have an API Key?</h5>
+            <ol>
+              <li>Go to <a href="https://openweathermap.org/price" target="_blank" rel="noopener noreferrer">openweathermap.org</a> and sign up for a free account.</li>
+              <li>Go to your dashboard API keys section and copy your key.</li>
+              <li>Paste your key above. It can take up to 10-30 minutes for a new API key to activate!</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Entrypoint -->
+  <script src="script.js"></script>
+</body>
+</html>
